@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게임위 인턴의 하루</title>
+    <style>
+        /* 게임 스타일(디자인) 설정 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            font-family: 'Noto Sans KR', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 400px;
+            height: 90vh;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #header {
+            background-color: #00a8b5; /* 게임위 민트색 느낌 */
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        #screen {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 30px;
+            word-break: keep-all;
+        }
+
+        .btn-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #495057;
+            font-weight: bold;
+        }
+
+        .choice-btn:hover, .choice-btn:active {
+            background-color: #e3f2fd;
+            border-color: #00a8b5;
+            color: #00a8b5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 애니메이션 효과 */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        
+        /* 진행도 바 */
+        #progress-bar {
+            height: 6px;
+            background-color: #eee;
+            width: 100%;
+        }
+        #progress-fill {
+            height: 100%;
+            background-color: #00a8b5;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="header">게임물관리위원회 인턴의 하루 🎮</div>
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+
+        <div id="screen">
+            <div id="start-screen">
+                <div class="emoji">🧑‍💻</div>
+                <div class="question-text">
+                    안녕하세요!<br>
+                    오늘부터 <b>게임물관리위원회</b>에서<br>
+                    일하게 된 인턴입니다.<br><br>
+                    건전한 게임 세상을 지키기 위해<br>
+                    올바른 선택을 해주세요!
+                </div>
+                <div class="btn-container">
+                    <button class="choice-btn" onclick="startGame()">출근하기</button>
+                </div>
+            </div>
+
+            <div id="game-screen" class="hidden">
+                <div id="scene-emoji" class="emoji">😈</div>
+                <div id="scene-text" class="question-text">질문이 여기에 나옵니다.</div>
+                <div id="choices" class="btn-container">
+                    </div>
+            </div>
+
+            <div id="result-screen" class="hidden">
+                <div id="result-emoji" class="emoji">🎉</div>
+                <div id="result-text" class="question-text">결과 텍스트</div>
+                <div class="btn-container">
+                    <button class="choice-btn" onclick="location.reload()">다시 도전하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 게임 데이터 (시나리오)
+        const scenarios = [
+            {
+                emoji: "😈",
+                text: "게임을 하던 중 '핵 프로그램' 판매 광고를 봤습니다. '절대 안 걸림, 승률 100% 보장'이라는데... 어떻게 할까요?",
+                choices: [
+                    { text: "솔깃한데? 딱 한 번만 써본다.", next: "fail_hack" },
+                    { text: "즉시 신고하고 차단한다!", next: 1 } // 1은 다음 단계 인덱스
+                ]
+            },
+            {
+                emoji: "🤝",
+                text: "친구가 승급전이라며 '치킨 사줄 테니까 내 아이디로 대신 게임 좀 해줘(대리게임)'라고 부탁합니다.",
+                choices: [
+                    { text: "치킨은 못 참지! 친구 좋다는 게 뭐야~", next: "fail_boost" },
+                    { text: "대리게임은 범죄야! 실력으로 올라가!", next: 2 }
+                ]
+            },
+            {
+                emoji: "🔞",
+                text: "부장님 퀴즈! 👨‍💼 <br>'선혈이 낭자하고 신체 훼손이 빈번한 폭력적인 게임'은 몇 세 이용가일까요?",
+                choices: [
+                    { text: "15세 이용가", next: "fail_rating" },
+                    { text: "전체 이용가", next: "fail_rating" },
+                    { text: "청소년 이용불가", next: 3 } // 3은 성공 엔딩
+                ]
+            }
+        ];
+
+        // 실패 및 성공 메시지 데이터
+        const results = {
+            fail_hack: {
+                emoji: "🚨",
+                text: "삐-익!!<br>불법 프로그램 사용으로<br>계정이 영구 정지되었습니다.<br>(게임 이용 문화 위반)"
+            },
+            fail_boost: {
+                emoji: "🚓",
+                text: "철컹철컹!<br>대리게임은 2019년부터 처벌 대상입니다.<br>건전한 게임 문화를 지켜주세요!"
+            },
+            fail_rating: {
+                emoji: "📉",
+                text: "땡!!<br>과도한 폭력성이 포함된 게임은<br>'청소년 이용불가' 등급입니다.<br>등급 분류 기준을 다시 확인하세요!"
+            },
+            success: {
+                emoji: "🏆",
+                text: "축하합니다!<br>당신은 완벽한 등급 분류와<br>준법 정신을 갖춘<br><b>명예 게임 관리자</b>입니다!"
+            }
+        };
+
+        let currentStep = 0;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            loadScenario(0);
+        }
+
+        function loadScenario(index) {
+            currentStep = index;
+            
+            // 진행도 바 업데이트
+            let progress = ((index) / scenarios.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + "%";
+
+            // 성공 엔딩 처리
+            if (index === scenarios.length) {
+                showResult("success");
+                return;
+            }
+
+            const data = scenarios[index];
+            document.getElementById('scene-emoji').innerHTML = data.emoji;
+            document.getElementById('scene-text').innerHTML = data.text;
+            
+            const choicesDiv = document.getElementById('choices');
+            choicesDiv.innerHTML = ""; // 기존 버튼 초기화
+
+            data.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerText = choice.text;
+                btn.onclick = () => handleChoice(choice.next);
+                choicesDiv.appendChild(btn);
+            });
+        }
+
+        function handleChoice(nextState) {
+            if (typeof nextState === 'string') {
+                // 실패 화면으로 이동
+                showResult(nextState);
+            } else {
+                // 다음 단계로 이동
+                loadScenario(nextState);
+            }
+        }
+
+        function showResult(key) {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('progress-fill').style.width = "100%";
+
+            const data = results[key];
+            document.getElementById('result-emoji').innerHTML = data.emoji;
+            document.getElementById('result-text').innerHTML = data.text;
+        }
+    </script>
+</body>
+</html>
